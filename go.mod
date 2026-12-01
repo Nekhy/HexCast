@@ -1,4 +1,4 @@
-module github.com/Grummmy/hex-cast
+module github.com/Nekhy/hex-cast
 
 go 1.27.4
 
