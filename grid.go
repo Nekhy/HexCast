@@ -2,7 +2,6 @@ package main
 
 import (
 	"fyne.io/fyne/v2/canvas"
-	"github.com/kbinani/screenshot"
 )
 
 type Grid struct {
@@ -18,7 +17,7 @@ type Grid struct {
 	Points [][]*canvas.Circle
 }
 
-func (g Grid) nearestXY(x, y int) (int, int) {
+func (g Grid) nearestPointXY(x, y int) (int, int) {
 	y = roundTo(y, g.Size)
 
 	ox := x // original x
@@ -35,17 +34,15 @@ func (g Grid) nearestXY(x, y int) (int, int) {
 	return x, y
 }
 
-func NewGrid(size int) Grid {
-	screen := screenshot.GetDisplayBounds(0).Size()
-
+func NewGrid(width, height, size int) Grid {
 	return Grid{
 		Size:   size,
-		Width:  ((screen.X + size - (screen.X % size)) - (size * 2)) / size, // (screen.X-1)/size - 1
-		Height: ((screen.Y + size - (screen.Y % size)) - (size * 2)) / size,
+		Width:  ((width + size - (width % size)) - (size * 2)) / size, // (width-1)/size - 1
+		Height: ((height + size - (height % size)) - (size * 2)) / size,
 
 		Screen: struct{ Width, Height int }{
-			Width:  screen.X,
-			Height: screen.Y,
+			Width:  width,
+			Height: height,
 		},
 
 		Points: [][]*canvas.Circle{},

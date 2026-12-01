@@ -13,9 +13,10 @@ func main() {
 	myApp := app.New()
 	w := myApp.NewWindow("Hex")
 	myApp.Settings().SetTheme(&Theme{})
+	w.Show()
 
 	canva := container.NewWithoutLayout()
-	grid := NewGrid(80)
+	grid := NewGrid(int(w.Canvas().Size().Width), int(w.Canvas().Size().Height), 60)
 
 	for y := grid.Size; y <= grid.Screen.Height-grid.Size; y += grid.Size {
 		x := grid.Size
@@ -33,7 +34,5 @@ func main() {
 	}
 
 	w.SetContent(canva)
-	// w.Resize(fyne.NewSize(512, 512))
-	w.SetFullScreen(true)
-	w.ShowAndRun()
+	myApp.Run()
 }
