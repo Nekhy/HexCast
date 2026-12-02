@@ -9,9 +9,9 @@ type Grid struct {
 	Width  int // amount of points horizontally (for whole/odd row)
 	Height int // amount of points vertically (amount of rows)
 
-	Screen struct {
-		Width  int // screen width in pixels
-		Height int // screen height in pixels
+	Win struct {
+		Width  int // window width in pixels
+		Height int // window height in pixels
 	}
 
 	Points [][]*canvas.Circle
@@ -40,7 +40,7 @@ func NewGrid(width, height, size int) Grid {
 		Width:  ((width + size - (width % size)) - (size * 2)) / size, // (width-1)/size - 1
 		Height: ((height + size - (height % size)) - (size * 2)) / size,
 
-		Screen: struct{ Width, Height int }{
+		Win: struct{ Width, Height int }{
 			Width:  width,
 			Height: height,
 		},
