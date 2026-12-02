@@ -2,7 +2,6 @@ package main
 
 import (
 	"fyne.io/fyne/v2/app"
-	"fyne.io/fyne/v2/container"
 )
 
 func main() {
@@ -10,11 +9,11 @@ func main() {
 	w := myApp.NewWindow("Hex")
 	myApp.Settings().SetTheme(&Theme{})
 
-	canva := container.NewWithoutLayout()
+	// canva := container.NewWithoutLayout()
 	cloth := NewTablecloth()
-	canva.Add(cloth)
+	// canva.Add(cloth)
 
-	w.SetContent(canva)
+	w.SetContent(cloth)
 	w.Show()
 
 	// grid := NewGrid(int(w.Canvas().Size().Width), int(w.Canvas().Size().Height), 60)
