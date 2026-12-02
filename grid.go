@@ -1,9 +1,5 @@
 package main
 
-import (
-	"fyne.io/fyne/v2/canvas"
-)
-
 type Grid struct {
 	Size   int // size of gaps between points and points themselves
 	Width  int // amount of points horizontally (for whole/odd row)
@@ -13,8 +9,6 @@ type Grid struct {
 		Width  int // window width in pixels
 		Height int // window height in pixels
 	}
-
-	Points [][]*canvas.Circle
 }
 
 func (g Grid) nearestPointXY(x, y int) (int, int) {
@@ -44,7 +38,5 @@ func NewGrid(width, height, size int) Grid {
 			Width:  width,
 			Height: height,
 		},
-
-		Points: [][]*canvas.Circle{},
 	}
 }

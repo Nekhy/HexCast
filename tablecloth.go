@@ -46,6 +46,7 @@ func (r *TableclothRenderer) Layout(size fyne.Size) {
 	objects := []fyne.CanvasObject{}
 
 	gap := 40
+	cSize := fyne.NewSize(float32(gap/4), float32(gap/4)) // circle size
 	for y := 0; y <= int(size.Height); y += gap {
 		x := 0
 		if y%(gap*2) == 0 {
@@ -54,8 +55,8 @@ func (r *TableclothRenderer) Layout(size fyne.Size) {
 
 		for ; x <= int(size.Width); x += gap {
 			circle := canvas.NewCircle(color.White)
-			circle.Move(fyne.NewPos(float32(x), float32(y)))
-			circle.Resize(fyne.NewSize(float32(gap/4), float32(gap/4)))
+			circle.Move(fyne.NewPos(float32(x)-cSize.Width/2, float32(y)-cSize.Width/2))
+			circle.Resize(cSize)
 
 			objects = append(objects, circle)
 		}
