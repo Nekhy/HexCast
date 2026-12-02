@@ -45,14 +45,14 @@ type TableclothRenderer struct {
 func (r *TableclothRenderer) Layout(size fyne.Size) {
 	objects := []fyne.CanvasObject{}
 
-	gap := 60
-	for y := gap; y <= int(size.Height)-gap; y += gap {
-		x := gap
+	gap := 40
+	for y := 0; y <= int(size.Height); y += gap {
+		x := 0
 		if y%(gap*2) == 0 {
 			x += gap / 2
 		}
 
-		for ; x <= int(size.Width)-gap; x += gap {
+		for ; x <= int(size.Width); x += gap {
 			circle := canvas.NewCircle(color.White)
 			circle.Move(fyne.NewPos(float32(x), float32(y)))
 			circle.Resize(fyne.NewSize(float32(gap/4), float32(gap/4)))
