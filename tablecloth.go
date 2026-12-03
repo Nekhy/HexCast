@@ -11,6 +11,8 @@ import (
 
 type Tablecloth struct {
 	widget.BaseWidget
+
+	Grid Grid
 }
 
 func (t *Tablecloth) MinSize() fyne.Size {
@@ -18,7 +20,14 @@ func (t *Tablecloth) MinSize() fyne.Size {
 }
 
 func (t *Tablecloth) Tapped(pe *fyne.PointEvent) {
-	fmt.Println(pe.AbsolutePosition)
+	x, y := t.Grid.nearestPointXY(int(pe.AbsolutePosition.X), int(pe.AbsolutePosition.Y))
+	px, py := t.Grid.pointXorY(x), t.Grid.pointXorY(y)
+	i := t.Grid.iFromXY(px, py)
+	fmt.Printf("Clicked %v, nearest point at %vx%v (%vx%v #%v/%v)\n", pe.AbsolutePosition, x, y, px, py, i, t.Grid.Len())
+
+	t.Grid.Points[i] = !t.Grid.Points[i]
+	t.Refresh()       // refresh objects
+	canvas.Refresh(t) // redraw child canvas objects
 }
 
 func NewTablecloth() *Tablecloth {
@@ -31,7 +40,6 @@ func (t *Tablecloth) CreateRenderer() fyne.WidgetRenderer {
 	tr := &TableclothRenderer{
 		tablecloth: t,
 	}
-	tr.Refresh()
 
 	return tr
 }
@@ -39,10 +47,16 @@ func (t *Tablecloth) CreateRenderer() fyne.WidgetRenderer {
 type TableclothRenderer struct {
 	tablecloth *Tablecloth
 
-	objects []fyne.CanvasObject
+	objects    []fyne.CanvasObject
+	cachedSize fyne.Size
 }
 
 func (r *TableclothRenderer) Layout(size fyne.Size) {
+	if !r.cachedSize.IsZero() && r.cachedSize == size {
+		return // if size didn't change, return
+	}
+	r.cachedSize = size
+
 	objects := []fyne.CanvasObject{}
 
 	gap := 40
@@ -62,6 +76,8 @@ func (r *TableclothRenderer) Layout(size fyne.Size) {
 		}
 	}
 
+	fmt.Println("New objects, new grid... :(")
+	r.tablecloth.Grid = NewGrid(int(size.Width), int(size.Height), gap)
 	r.objects = objects
 }
 
@@ -69,7 +85,19 @@ func (r *TableclothRenderer) MinSize() fyne.Size {
 	return r.tablecloth.MinSize()
 }
 
-func (r *TableclothRenderer) Refresh() {}
+func (r *TableclothRenderer) Refresh() {
+	for i := range len(r.tablecloth.Grid.Points) {
+		c := r.objects[i].(*canvas.Circle)
+		if r.tablecloth.Grid.Points[i] {
+			c.FillColor = color.RGBA{R: 255, A: 255}
+		} else {
+			c.FillColor = color.White
+		}
+		c.Refresh()
+
+		r.objects[i] = c
+	}
+}
 
 func (r *TableclothRenderer) Objects() []fyne.CanvasObject {
 	return r.objects

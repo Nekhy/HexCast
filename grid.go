@@ -1,16 +1,21 @@
 package main
 
+import "fmt"
+
 type Grid struct {
 	Size   int // size of gaps between points and points themselves
-	Width  int // amount of points horizontally (for whole/odd row)
+	Width  int // amount of points horizontally (for whole/even row)
 	Height int // amount of points vertically (amount of rows)
 
 	Win struct {
 		Width  int // window width in pixels
 		Height int // window height in pixels
 	}
+
+	Points []bool
 }
 
+// get coordinates of the nearest point
 func (g Grid) nearestPointXY(x, y int) (int, int) {
 	y = roundTo(y, g.Size)
 
@@ -28,15 +33,36 @@ func (g Grid) nearestPointXY(x, y int) (int, int) {
 	return x, y
 }
 
+// get column/row of point from x/y coordinate (starts from 0)
+func (g Grid) pointXorY(n int) int {
+	return n / g.Size
+}
+
+// get point index in array from point's x y
+func (g Grid) iFromXY(x, y int) int {
+	return y/2*g.Width + (y-y/2)*(g.Width-1) + x
+}
+
+func (g Grid) Len() int {
+	return g.Height/2*g.Width + (g.Height-g.Height/2)*(g.Width-1)
+}
+
+func (g Grid) String() string {
+	return fmt.Sprintf("%vx%v by %v (%vx%v)", g.Width, g.Height, g.Size, g.Win.Width, g.Win.Height)
+}
+
 func NewGrid(width, height, size int) Grid {
-	return Grid{
+	g := Grid{
 		Size:   size,
-		Width:  ((width + size - (width % size)) - (size * 2)) / size, // (width-1)/size - 1
-		Height: ((height + size - (height % size)) - (size * 2)) / size,
+		Width:  (width + (size - width%size)) / size,
+		Height: (height + (size - height%size)) / size,
 
 		Win: struct{ Width, Height int }{
 			Width:  width,
 			Height: height,
 		},
 	}
+	g.Points = make([]bool, g.Len())
+
+	return g
 }
