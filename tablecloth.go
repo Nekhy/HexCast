@@ -26,8 +26,7 @@ func (t *Tablecloth) Tapped(pe *fyne.PointEvent) {
 	fmt.Printf("Clicked %v, nearest point at %vx%v (%vx%v #%v/%v)\n", pe.AbsolutePosition, x, y, px, py, i, t.Grid.Len())
 
 	t.Grid.Points[i] = !t.Grid.Points[i]
-	t.Refresh()       // refresh objects
-	canvas.Refresh(t) // redraw child canvas objects
+	t.Refresh() // refresh objects
 }
 
 func NewTablecloth() *Tablecloth {
@@ -93,10 +92,11 @@ func (r *TableclothRenderer) Refresh() {
 		} else {
 			c.FillColor = color.White
 		}
-		c.Refresh()
 
 		r.objects[i] = c
 	}
+
+	canvas.Refresh(r.tablecloth)
 }
 
 func (r *TableclothRenderer) Objects() []fyne.CanvasObject {
