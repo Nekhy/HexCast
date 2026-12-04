@@ -10,14 +10,3 @@ func roundTo(n, ref int) int {
 
 	return n
 }
-
-// pass ONLY valid point coordinates
-func pointByXY(x, y, size int) (int, int) {
-	y /= size
-
-	if y%2 == 0 {
-		x -= size / 2
-	}
-
-	return y, x / size
-}
