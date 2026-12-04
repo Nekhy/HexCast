@@ -8,11 +8,13 @@ import (
 )
 
 // custom theme to set background totally black
-type Theme struct{}
+type Theme struct {
+	Variant fyne.ThemeVariant // theme default variant
+}
 
 func (t *Theme) Color(name fyne.ThemeColorName, variant fyne.ThemeVariant) color.Color {
-	if name == theme.ColorNameBackground {
-		return color.Black
+	if variant != theme.VariantDark && variant != theme.VariantLight {
+		variant = t.Variant
 	}
 
 	return theme.DefaultTheme().Color(name, variant)

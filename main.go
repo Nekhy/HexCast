@@ -7,7 +7,9 @@ import (
 func main() {
 	myApp := app.New()
 	w := myApp.NewWindow("Hex")
-	myApp.Settings().SetTheme(&Theme{})
+	myApp.Settings().SetTheme(&Theme{ // set theme default variant
+		Variant: myApp.Settings().ThemeVariant(),
+	})
 
 	cloth := NewTablecloth()
 

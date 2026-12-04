@@ -2,10 +2,10 @@ package main
 
 import (
 	"fmt"
-	"image/color"
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/canvas"
+	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
 )
 
@@ -67,7 +67,7 @@ func (r *TableclothRenderer) Layout(size fyne.Size) {
 		}
 
 		for ; x <= int(size.Width); x += gap {
-			circle := canvas.NewCircle(color.White)
+			circle := canvas.NewCircle(r.tablecloth.Theme().Color(theme.ColorNameDisabled, 3))
 			circle.Move(fyne.NewPos(float32(x)-cSize.Width/2, float32(y)-cSize.Width/2))
 			circle.Resize(cSize)
 
@@ -88,9 +88,9 @@ func (r *TableclothRenderer) Refresh() {
 	for i := range len(r.tablecloth.Grid.Points) {
 		c := r.objects[i].(*canvas.Circle)
 		if r.tablecloth.Grid.Points[i] {
-			c.FillColor = color.RGBA{R: 255, A: 255}
+			c.FillColor = r.tablecloth.Theme().Color(theme.ColorNamePrimary, 3)
 		} else {
-			c.FillColor = color.White
+			c.FillColor = r.tablecloth.Theme().Color(theme.ColorNameDisabled, 3)
 		}
 
 		r.objects[i] = c
