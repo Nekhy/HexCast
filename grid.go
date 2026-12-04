@@ -3,9 +3,10 @@ package main
 import "fmt"
 
 type Grid struct {
-	Size   int // size of gaps between points and points themselves
-	Width  int // amount of points horizontally (for whole/even row)
-	Height int // amount of points vertically (amount of rows)
+	Size     int // size of gaps between points and points themselves
+	Width    int // amount of points horizontally (full/odd rows)
+	AltWidth int // amount of points horizontally (short/even rows)
+	Height   int // amount of points vertically (amount of rows)
 
 	Win struct {
 		Width  int // window width in pixels
@@ -44,24 +45,25 @@ func (g Grid) pointXorY(n int) int {
 	return n / g.Size
 }
 
-// get point index in array from point's x y
+// get point index in array from point's x y (from 0)
 func (g Grid) iFromXY(x, y int) int {
-	return y/2*g.Width + (y-y/2)*(g.Width-1) + x
+	return y/2*g.Width + (y-y/2)*(g.AltWidth) + x
 }
 
 func (g Grid) Len() int {
-	return g.Height/2*g.Width + (g.Height-g.Height/2)*(g.Width-1)
+	return g.Height/2*g.Width + (g.Height-g.Height/2)*g.AltWidth
 }
 
 func (g Grid) String() string {
-	return fmt.Sprintf("%vx%v by %v (%vx%v)", g.Width, g.Height, g.Size, g.Win.Width, g.Win.Height)
+	return fmt.Sprintf("(%v) %vx%v by %v (%vx%v)", g.AltWidth, g.Width, g.Height, g.Size, g.Win.Width, g.Win.Height)
 }
 
 func NewGrid(width, height, size int) Grid {
 	g := Grid{
-		Size:   size,
-		Width:  (width + (size - width%size)) / size,
-		Height: (height + (size - height%size)) / size,
+		Size:     size,
+		Width:    width/size + 1,
+		AltWidth: (width-(size/2))/size + 1,
+		Height:   height/size + 1,
 
 		Win: struct{ Width, Height int }{
 			Width:  width,
