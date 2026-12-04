@@ -2,8 +2,24 @@ package main
 
 import (
 	"fmt"
+	"image/color"
 	"sort"
+
+	"fyne.io/fyne/v2"
 )
+
+type Point struct {
+	X int
+	Y int
+	i int
+}
+
+type DrawedPoint struct {
+	X     int
+	Y     int
+	Color color.RGBA
+	Scale fyne.Size
+}
 
 type Grid struct {
 	Size   int // size of gaps between points and points themselves
@@ -81,45 +97,38 @@ func NewGrid(width, height, size int) Grid {
 	return g
 }
 
-func dist2(p Position, x, y float32) float32 {
-	dx := p.X - x
-	dy := p.Y - y
-	return dx*dx + dy*dy
-}
+func (g Grid) nearestPoints(x, y int) []Point {
+	radius := g.Size * 9 / 4 // Rrrrarrr-dius
+	r2 := radius * radius
+	Rows := radius/g.Size + 1 // How many row near the cursor
 
-func (g Grid) nearestPoints(x, y float32, isShort bool, searchRows int) []Position {
-	mx := int(x)
-	my := int(y)
-	radius := searchRows * g.Size
+	dist2 := func(p Point) int {
+		dx, dy := p.X-x, p.Y-y
+		return dx*dx + dy*dy
+	}
 
-	var candidates []Position
+	var points []Point
+	r := roundTo(y, g.Size) / g.Size
 
-	for k := -searchRows; k <= searchRows; k++ {
-		y := my + k*g.Size
-
-		short := isShort
-		if k%2 != 0 {
-			short = !short
+	for row := r - Rows; row <= r+Rows; row++ {
+		if row < 0 || row >= g.Height {
+			continue
 		}
 
-		offset := 0
-		if short {
-			offset = 5
+		offset, n := 0, g.Width // Long Line
+		if row%2 == 0 {         // Short Line
+			offset, n = g.Size/2, g.Width-1
 		}
 
-		start := mx - radius
-		if (start-offset)%g.Size != 0 {
-			start += 5
-		}
-
-		for x := start; x <= mx+radius; x += g.Size {
-			candidates = append(candidates, Position{X: float32(x), Y: float32(y)})
+		columns := roundTo(x-offset, g.Size) / g.Size
+		for c := max(0, columns-Rows); c <= min(n-1, columns+Rows); c++ {
+			p := Point{X: c*g.Size + offset, Y: row * g.Size, i: g.iFromXY(c, row)}
+			if dist2(p) <= r2 {
+				points = append(points, p)
+			}
 		}
 	}
 
-	sort.SliceStable(candidates, func(i, j int) bool {
-		return dist2(candidates[i], x, y) < dist2(candidates[j], x, y)
-	})
-
-	return candidates
+	sort.Slice(points, func(a, b int) bool { return dist2(points[a]) < dist2(points[b]) })
+	return points
 }

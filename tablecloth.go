@@ -15,9 +15,8 @@ type Tablecloth struct {
 
 	Grid Grid
 
-	mousePos   fyne.Position
-	roundedPos fyne.Position
-	pressed    bool
+	mousePos fyne.Position
+	pressed  bool
 }
 
 func (t *Tablecloth) MinSize() fyne.Size {
@@ -40,11 +39,17 @@ func (t *Tablecloth) MouseOut() {
 
 func (t *Tablecloth) MouseMoved(e *desktop.MouseEvent) {
 	t.mousePos = e.Position
-	t.roundedPos.X, t.roundedPos.Y = roundCoords(t.mousePos.X, t.mousePos.Y)
-	// fmt.Println("mouse:", t.roundedPos)
-	// fmt.Println("is line short:", isLineShort(t.roundedPos.Y))
-	fmt.Println(t.Grid.nearestPoints(t.roundedPos.X, t.mousePos.Y, isLineShort(t.roundedPos.Y), 3))
+	var nPoints []Point
+	nPoints = t.Grid.nearestPoints(int(t.mousePos.X), int(t.mousePos.Y))
 
+	for b := range t.Grid.Points {
+		t.Grid.Points[b] = false
+	}
+	for p := range nPoints {
+		t.Grid.Points[nPoints[p].i] = true
+	}
+
+	t.Refresh()
 }
 
 func NewTablecloth() *Tablecloth {
@@ -67,6 +72,8 @@ type TableclothRenderer struct {
 	objects    []fyne.CanvasObject
 	cachedSize fyne.Size
 }
+
+var test []DrawedPoint
 
 func (r *TableclothRenderer) Layout(size fyne.Size) {
 	if !r.cachedSize.IsZero() && r.cachedSize == size {
@@ -92,10 +99,17 @@ func (r *TableclothRenderer) Layout(size fyne.Size) {
 			circle.Resize(cSize)
 
 			objects = append(objects, circle)
+
+			test = append(test, DrawedPoint{
+				X:     x,
+				Y:     y,
+				Color: color.RGBA{R: 255, G: 255, B: 255},
+				Scale: cSize,
+			})
 		}
 	}
 
-	fmt.Println("New objects, new grid... :(")
+	fmt.Println(test)
 	r.tablecloth.Grid = NewGrid(int(size.Width), int(size.Height), gap)
 	r.objects = objects
 }
@@ -118,9 +132,9 @@ func (r *TableclothRenderer) Refresh() {
 	for i := range len(r.tablecloth.Grid.Points) {
 		c := r.objects[i].(*canvas.Circle)
 		if r.tablecloth.Grid.Points[i] {
-			c.FillColor = color.RGBA{R: 255, A: 255}
-		} else {
 			c.FillColor = color.White
+		} else {
+			c.FillColor = color.RGBA{A: 0}
 		}
 		c.Refresh()
 
