@@ -2,13 +2,12 @@ package main
 
 import (
 	"fmt"
-	"image/color"
 	"sort"
 
 	"fyne.io/fyne/v2"
 )
 
-type Point struct {
+type nearPoints struct {
 	X int
 	Y int
 	i int
@@ -17,7 +16,7 @@ type Point struct {
 type DrawedPoint struct {
 	X     int
 	Y     int
-	Color color.RGBA
+	Color bool
 	Scale fyne.Size
 }
 
@@ -31,12 +30,12 @@ type Grid struct {
 		Height int // window height in pixels
 	}
 
-	Points []bool
+	Points []DrawedPoint
 }
 
 // get coordinates of the nearest point
 // get coordinates of the nearest point
-func (g Grid) nearestPointXY(x, y int) (int, int) {
+func (g Grid) nearestSinglePoint(x, y int) (int, int) {
 	y = roundTo(y, g.Size)
 	if y > g.Win.Height { // if y is outside the frame, return it inside
 		y -= g.Size
@@ -81,33 +80,51 @@ func (g Grid) String() string {
 	return fmt.Sprintf("%vx%v by %v (%vx%v)", g.Width, g.Height, g.Size, g.Win.Width, g.Win.Height)
 }
 
-func NewGrid(width, height, size int) Grid {
+func NewGrid(width, height, gap int, r *TableclothRenderer, s fyne.Size) Grid {
 	g := Grid{
-		Size:   size,
-		Width:  (width + (size - width%size)) / size,
-		Height: (height + (size - height%size)) / size,
+		Size:   gap,
+		Width:  (width + (gap - width%gap)) / gap,
+		Height: (height + (gap - height%gap)) / gap,
 
 		Win: struct{ Width, Height int }{
 			Width:  width,
 			Height: height,
 		},
 	}
-	g.Points = make([]bool, g.Len())
+	cSize := fyne.NewSize(float32(gap/4), float32(gap/4)) // circle size
+	for y := 0; y <= int(s.Height); y += gap {
+		x := 0
+		limit := int(s.Width)
+		if y%(gap*2) == 0 {
+			x += gap / 2
+			limit -= gap / 2
+		}
+
+		for ; x <= limit; x += gap {
+			g.Points = append(test, DrawedPoint{
+				X:     x,
+				Y:     y,
+				Color: false,
+				Scale: cSize,
+			})
+		}
+	}
+	// g.Points = make([]bool, g.Len())
 
 	return g
 }
 
-func (g Grid) nearestPoints(x, y int) []Point {
+func (g Grid) nearestPoints(x, y int) []nearPoints {
 	radius := g.Size * 9 / 4 // Rrrrarrr-dius
 	r2 := radius * radius
 	Rows := radius/g.Size + 1 // How many row near the cursor
 
-	dist2 := func(p Point) int {
+	dist2 := func(p nearPoints) int {
 		dx, dy := p.X-x, p.Y-y
 		return dx*dx + dy*dy
 	}
 
-	var points []Point
+	var points []nearPoints
 	r := roundTo(y, g.Size) / g.Size
 
 	for row := r - Rows; row <= r+Rows; row++ {
@@ -122,7 +139,7 @@ func (g Grid) nearestPoints(x, y int) []Point {
 
 		columns := roundTo(x-offset, g.Size) / g.Size
 		for c := max(0, columns-Rows); c <= min(n-1, columns+Rows); c++ {
-			p := Point{X: c*g.Size + offset, Y: row * g.Size, i: g.iFromXY(c, row)}
+			p := nearPoints{X: c*g.Size + offset, Y: row * g.Size, i: g.iFromXY(c, row)}
 			if dist2(p) <= r2 {
 				points = append(points, p)
 			}
