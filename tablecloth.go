@@ -121,7 +121,7 @@ func (r *TableclothRenderer) Refresh() {
 		} else {
 			c.FillColor = color.RGBA{A: 0}
 		}
-		// c.Refresh()
+		c.Refresh()
 	}
 }
 
