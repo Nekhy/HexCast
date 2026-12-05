@@ -5,6 +5,7 @@ import (
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/canvas"
+	"fyne.io/fyne/v2/driver/desktop"
 	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
 )
@@ -13,6 +14,9 @@ type Tablecloth struct {
 	widget.BaseWidget
 
 	Grid Grid
+
+	mousePos fyne.Position
+	pressed  bool
 }
 
 func (t *Tablecloth) MinSize() fyne.Size {
@@ -27,6 +31,30 @@ func (t *Tablecloth) Tapped(pe *fyne.PointEvent) {
 
 	t.Grid.Points[i] = !t.Grid.Points[i]
 	t.Refresh() // refresh objects
+}
+
+// ----------------- Hovereble ----------------- //
+
+func (t *Tablecloth) MouseIn(e *desktop.MouseEvent) {
+	t.mousePos = e.Position
+}
+
+func (t *Tablecloth) MouseOut() {
+	t.pressed = false
+}
+
+func (t *Tablecloth) MouseMoved(e *desktop.MouseEvent) {
+	t.mousePos = e.Position
+	nPoints := t.Grid.nearestPoints(int(t.mousePos.X), int(t.mousePos.Y))
+
+	for b := range t.Grid.Points { // turn all points off
+		t.Grid.Points[b] = false
+	}
+	for p := range nPoints { // turn on only nearest points
+		t.Grid.Points[nPoints[p].i] = true
+	}
+
+	t.Refresh()
 }
 
 func NewTablecloth() *Tablecloth {
@@ -92,8 +120,6 @@ func (r *TableclothRenderer) Refresh() {
 		} else {
 			c.FillColor = r.tablecloth.Theme().Color(theme.ColorNameDisabled, 3)
 		}
-
-		r.objects[i] = c
 	}
 
 	canvas.Refresh(r.tablecloth)

@@ -1,6 +1,25 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"image/color"
+	"sort"
+
+	"fyne.io/fyne/v2"
+)
+
+type Point struct {
+	X int
+	Y int
+	i int
+}
+
+type DrawedPoint struct {
+	X     int
+	Y     int
+	Color color.RGBA
+	Scale fyne.Size
+}
 
 type Grid struct {
 	Size     int // size of gaps between points and points themselves
@@ -73,4 +92,40 @@ func NewGrid(width, height, size int) Grid {
 	g.Points = make([]bool, g.Len())
 
 	return g
+}
+
+func (g Grid) nearestPoints(x, y int) []Point {
+	radius := g.Size * 9 / 4 // Rrrrarrr-dius
+	r2 := radius * radius
+	Rows := radius/g.Size + 1 // How many row near the cursor
+
+	dist2 := func(p Point) int {
+		dx, dy := p.X-x, p.Y-y
+		return dx*dx + dy*dy
+	}
+
+	var points []Point
+	r := roundTo(y, g.Size) / g.Size
+
+	for row := r - Rows; row <= r+Rows; row++ {
+		if row < 0 || row >= g.Height {
+			continue
+		}
+
+		offset, n := 0, g.Width // Long Line
+		if row%2 == 0 {         // Short Line
+			offset, n = g.Size/2, g.Width-1
+		}
+
+		columns := roundTo(x-offset, g.Size) / g.Size
+		for c := max(0, columns-Rows); c <= min(n-1, columns+Rows); c++ {
+			p := Point{X: c*g.Size + offset, Y: row * g.Size, i: g.iFromXY(c, row)}
+			if dist2(p) <= r2 {
+				points = append(points, p)
+			}
+		}
+	}
+
+	sort.Slice(points, func(a, b int) bool { return dist2(points[a]) < dist2(points[b]) })
+	return points
 }
