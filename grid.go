@@ -35,7 +35,6 @@ type Grid struct {
 }
 
 // get coordinates of the nearest point
-// get coordinates of the nearest point
 func (g Grid) nearestPointXY(x, y int) (int, int) {
 	y = roundTo(y, g.Size)
 	if y > g.Win.Height { // if y is outside the frame, return it inside
@@ -68,10 +67,6 @@ func (g Grid) pointXorY(n int) int {
 func (g Grid) iFromXY(x, y int) int {
 	return y/2*g.Width + (y-y/2)*(g.Width-1) + x
 }
-
-// func (g Grid) getIndex(x, y int) int {
-// 	return g.Win.Width / 2 / g.Size
-// }
 
 func (g Grid) Len() int {
 	return g.Height/2*g.Width + (g.Height-g.Height/2)*(g.Width-1)

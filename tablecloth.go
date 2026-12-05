@@ -23,9 +23,15 @@ func (t *Tablecloth) MinSize() fyne.Size {
 	return fyne.NewSize(512, 512)
 }
 
-// getters
-func (t *Tablecloth) MousePosition() fyne.Position { return t.mousePos }
-func (t *Tablecloth) IsPressed() bool              { return t.pressed }
+func (t *Tablecloth) Tapped(pe *fyne.PointEvent) {
+	x, y := t.Grid.nearestPointXY(int(pe.AbsolutePosition.X), int(pe.AbsolutePosition.Y))
+	px, py := t.Grid.pointXorY(x), t.Grid.pointXorY(y)
+	i := t.Grid.iFromXY(px, py)
+	fmt.Printf("Clicked %v, nearest point at %vx%v (%vx%v #%v/%v)\n", pe.AbsolutePosition, x, y, px, py, i, t.Grid.Len())
+
+	t.Grid.Points[i] = !t.Grid.Points[i]
+	t.Refresh() // refresh objects
+}
 
 // ----------------- Hovereble ----------------- //
 
@@ -39,13 +45,12 @@ func (t *Tablecloth) MouseOut() {
 
 func (t *Tablecloth) MouseMoved(e *desktop.MouseEvent) {
 	t.mousePos = e.Position
-	var nPoints []Point
-	nPoints = t.Grid.nearestPoints(int(t.mousePos.X), int(t.mousePos.Y))
+	nPoints := t.Grid.nearestPoints(int(t.mousePos.X), int(t.mousePos.Y))
 
-	for b := range t.Grid.Points {
+	for b := range t.Grid.Points { // turn all points off
 		t.Grid.Points[b] = false
 	}
-	for p := range nPoints {
+	for p := range nPoints { // turn on only nearest points
 		t.Grid.Points[nPoints[p].i] = true
 	}
 
@@ -73,8 +78,6 @@ type TableclothRenderer struct {
 	cachedSize fyne.Size
 }
 
-var test []DrawedPoint
-
 func (r *TableclothRenderer) Layout(size fyne.Size) {
 	if !r.cachedSize.IsZero() && r.cachedSize == size {
 		return // if size didn't change, return
@@ -99,29 +102,11 @@ func (r *TableclothRenderer) Layout(size fyne.Size) {
 			circle.Resize(cSize)
 
 			objects = append(objects, circle)
-
-			test = append(test, DrawedPoint{
-				X:     x,
-				Y:     y,
-				Color: color.RGBA{R: 255, G: 255, B: 255},
-				Scale: cSize,
-			})
 		}
 	}
 
-	fmt.Println(test)
 	r.tablecloth.Grid = NewGrid(int(size.Width), int(size.Height), gap)
 	r.objects = objects
-}
-
-func (t *Tablecloth) Tapped(pe *fyne.PointEvent) {
-	x, y := t.Grid.nearestPointXY(int(pe.AbsolutePosition.X), int(pe.AbsolutePosition.Y))
-	px, py := t.Grid.pointXorY(x), t.Grid.pointXorY(y)
-	i := t.Grid.iFromXY(px, py)
-	fmt.Printf("Clicked %v, nearest point at %vx%v (%vx%v #%v/%v)\n", pe.AbsolutePosition, x, y, px, py, i, t.Grid.Len())
-
-	t.Grid.Points[i] = !t.Grid.Points[i]
-	t.Refresh() // refresh objects
 }
 
 func (r *TableclothRenderer) MinSize() fyne.Size {
@@ -136,9 +121,7 @@ func (r *TableclothRenderer) Refresh() {
 		} else {
 			c.FillColor = color.RGBA{A: 0}
 		}
-		c.Refresh()
-
-		r.objects[i] = c
+		// c.Refresh()
 	}
 }
 
